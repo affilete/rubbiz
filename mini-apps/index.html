@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мини-приложения — демо</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: #1a1a22;
+      color: #e8e8ed;
+      min-height: 100vh;
+      padding: 24px;
+      line-height: 1.6;
+    }
+    a { color: #818cf8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .back { display: inline-block; margin-bottom: 24px; font-size: 0.95rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    p { color: #9898a6; margin-bottom: 24px; }
+    ul { list-style: none; }
+    li { margin-bottom: 16px; }
+    li a {
+      display: block;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #e8e8ed;
+      font-weight: 600;
+    }
+    li a:hover { background: rgba(99, 102, 241, 0.15); text-decoration: none; }
+    .note { font-size: 0.9rem; margin-top: 24px; padding: 16px; background: rgba(99,102,241,0.1); border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <a href="../index.html#demo-bots" class="back">← На главную</a>
+  <h1>Мини-приложения (демо)</h1>
+  <p>Откройте любое — так выглядят приложения внутри ботов при просмотре локально.</p>
+  <ul>
+    <li><a href="trainer/index.html">💪 Персональный тренер — запись на тренировку</a></li>
+    <li><a href="barbershop/index.html">✂️ Барбершоп — запись к мастеру</a></li>
+    <li><a href="store/index.html">🛒 Магазин — каталог, корзина, оформление заказа</a></li>
+    <li><a href="phones/index.html">📱 Ремонт телефонов — цены и заявка</a></li>
+  </ul>
+  <p class="note">В Telegram кнопка в боте открывает эти же страницы по HTTPS (после деплоя сайта и настройки WEBAPP_BASE_URL в .env).</p>
+</body>
+</html>

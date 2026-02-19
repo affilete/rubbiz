@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ремонт телефонов — заявка</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--tg-theme-bg-color, #1a1a22);
+      color: var(--tg-theme-text-color, #e8e8ed);
+      min-height: 100vh;
+      padding: 16px;
+      padding-bottom: 80px;
+    }
+    .header { text-align: center; margin-bottom: 24px; }
+    .header h1 { font-size: 1.35rem; margin-bottom: 4px; }
+    .header p { font-size: 0.9rem; opacity: 0.8; }
+    .card {
+      background: rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; margin-bottom: 12px; }
+    .brands { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .brand {
+      padding: 14px; text-align: center;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .brand.selected { border-color: #6366f1; background: rgba(99, 102, 241, 0.15); }
+    .brand-ico { font-size: 1.8rem; margin-bottom: 4px; }
+    .models { display: flex; flex-direction: column; gap: 8px; }
+    .model {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .model.selected { background: rgba(99, 102, 241, 0.2); }
+    .price-tag { color: #22c55e; font-weight: 700; font-size: 0.95rem; }
+    .services { display: flex; flex-direction: column; gap: 8px; }
+    .svc {
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .svc.selected { border-color: #6366f1; background: rgba(99, 102, 241, 0.15); }
+    .summary {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .summary-total { font-size: 1.2rem; font-weight: 700; color: #22c55e; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .btn-order {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      padding: 16px;
+      background: var(--tg-theme-bg-color, #1a1a22);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .btn-order button {
+      width: 100%; padding: 16px;
+      font-family: inherit; font-size: 1rem; font-weight: 700;
+      color: #fff; background: #6366f1;
+      border: none; border-radius: 14px;
+      cursor: pointer;
+    }
+    .btn-order button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .back-link {
+      display: inline-block; margin-bottom: 16px; font-size: 0.9rem;
+      color: #818cf8; text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <a href="../../index.html#demo-bots" class="back-link">← На главную</a>
+  <div class="header">
+    <h1>📱 Ремонт и замена экранов</h1>
+    <p>Выберите модель и услугу — цена и срок сразу</p>
+  </div>
+
+  <div class="card">
+    <h3>Бренд</h3>
+    <div class="brands">
+      <div class="brand" data-brand="apple"><span class="brand-ico">🍎</span><span>Apple</span></div>
+      <div class="brand" data-brand="samsung"><span class="brand-ico">📱</span><span>Samsung</span></div>
+      <div class="brand" data-brand="xiaomi"><span class="brand-ico">📱</span><span>Xiaomi</span></div>
+      <div class="brand" data-brand="other"><span class="brand-ico">📲</span><span>Другое</span></div>
+    </div>
+  </div>
+
+  <div class="card" id="modelsCard" style="display:none">
+    <h3>Модель</h3>
+    <div class="models" id="models"></div>
+  </div>
+
+  <div class="card" id="serviceCard" style="display:none">
+    <h3>Услуга</h3>
+    <div class="services" id="services"></div>
+  </div>
+
+  <div class="card summary" id="summaryCard" style="display:none">
+    <div class="summary-row"><span>Модель</span><span id="sumModel">—</span></div>
+    <div class="summary-row"><span>Услуга</span><span id="sumSvc">—</span></div>
+    <div class="summary-row"><span>Срок</span><span id="sumTime">—</span></div>
+    <div class="summary-row summary-total"><span>Итого</span><span id="sumPrice">—</span></div>
+  </div>
+
+  <div class="btn-order">
+    <button id="orderBtn" disabled>Оставить заявку на ремонт</button>
+  </div>
+
+  <script>
+    (function() {
+      if (window.Telegram && window.Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
+      var modelsData = {
+        apple: [
+          { name: 'iPhone 12 / 12 Pro', screen: 8900, battery: 3500, time: '1–2 дня' },
+          { name: 'iPhone 13 / 13 Pro', screen: 9900, battery: 3900, time: '1–2 дня' },
+          { name: 'iPhone 14 / 14 Plus', screen: 12900, battery: 4500, time: '1–2 дня' },
+          { name: 'iPhone 15 / 15 Plus', screen: 14900, battery: 5000, time: '2–3 дня' }
+        ],
+        samsung: [
+          { name: 'Galaxy S21 / S22', screen: 7500, battery: 3000, time: '1–2 дня' },
+          { name: 'Galaxy S23 / S24', screen: 9500, battery: 4000, time: '1–2 дня' },
+          { name: 'Galaxy A-серия', screen: 4500, battery: 2500, time: '1 день' }
+        ],
+        xiaomi: [
+          { name: 'Redmi Note 10/11/12', screen: 3500, battery: 2000, time: '1 день' },
+          { name: 'Xiaomi 12/13', screen: 8500, battery: 3500, time: '1–2 дня' }
+        ],
+        other: [
+          { name: 'Уточнить по фото', screen: 0, battery: 0, time: 'по запросу' }
+        ]
+      };
+      var state = { brand: null, model: null, service: null, price: 0, time: '' };
+
+      document.querySelectorAll('.brand').forEach(function(el) {
+        el.addEventListener('click', function() {
+          document.querySelectorAll('.brand').forEach(function(b) { b.classList.remove('selected'); });
+          el.classList.add('selected');
+          state.brand = el.getAttribute('data-brand');
+          var list = modelsData[state.brand] || [];
+          document.getElementById('modelsCard').style.display = 'block';
+          document.getElementById('models').innerHTML = list.map(function(m, i) {
+            var p = m.screen ? (m.screen + ' ₽ (экран) / ' + m.battery + ' ₽ (батарея)') : 'По запросу';
+            return '<div class="model" data-i="' + i + '" data-name="' + m.name.replace(/"/g, '&quot;') + '" data-screen="' + m.screen + '" data-battery="' + m.battery + '" data-time="' + m.time + '"><span>' + m.name + '</span><span class="price-tag">' + (m.screen ? m.screen + ' ₽' : '—') + '</span></div>';
+          }).join('');
+          document.querySelectorAll('#models .model').forEach(function(m) {
+            m.addEventListener('click', function() {
+              document.querySelectorAll('#models .model').forEach(function(x) { x.classList.remove('selected'); });
+              m.classList.add('selected');
+              var d = list[parseInt(m.getAttribute('data-i'), 10)];
+              state.model = d.name;
+              state.service = null;
+              state.price = 0;
+              state.time = d.time;
+              document.getElementById('serviceCard').style.display = 'block';
+              var svcHtml = '';
+              if (d.screen) svcHtml += '<div class="svc" data-price="' + d.screen + '" data-svc="Замена экрана"><span>Замена экрана</span><span class="price-tag">' + d.screen + ' ₽</span></div>';
+              if (d.battery) svcHtml += '<div class="svc" data-price="' + d.battery + '" data-svc="Замена батареи"><span>Замена батареи</span><span class="price-tag">' + d.battery + ' ₽</span></div>';
+              if (!d.screen && !d.battery) svcHtml += '<div class="svc" data-price="0" data-svc="Диагностика"><span>Диагностика</span><span class="price-tag">Бесплатно</span></div>';
+              document.getElementById('services').innerHTML = svcHtml;
+              document.querySelectorAll('#services .svc').forEach(function(s) {
+                s.addEventListener('click', function() {
+                  document.querySelectorAll('#services .svc').forEach(function(x) { x.classList.remove('selected'); });
+                  s.classList.add('selected');
+                  state.service = s.getAttribute('data-svc');
+                  state.price = parseInt(s.getAttribute('data-price'), 10);
+                  updateSummary();
+                });
+              });
+              updateSummary();
+            });
+          });
+          document.getElementById('serviceCard').style.display = list.length && (list[0].screen || list[0].battery) ? 'block' : 'none';
+          updateSummary();
+        });
+      });
+
+      function updateSummary() {
+        if (!state.model) return;
+        document.getElementById('summaryCard').style.display = 'block';
+        document.getElementById('sumModel').textContent = state.model;
+        document.getElementById('sumSvc').textContent = state.service || '—';
+        document.getElementById('sumTime').textContent = state.time || '—';
+        document.getElementById('sumPrice').textContent = state.price ? state.price + ' ₽' : 'По запросу';
+        document.getElementById('orderBtn').disabled = !state.service && state.price === 0 && state.brand === 'other' ? false : !state.service;
+      }
+
+      document.getElementById('orderBtn').addEventListener('click', function() {
+        if (window.Telegram && window.Telegram.WebApp) {
+          Telegram.WebApp.sendData(JSON.stringify(state));
+          Telegram.WebApp.close();
+        } else {
+          alert('Заявка: ' + state.model + ', ' + state.service + ' — ' + state.price + ' ₽');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

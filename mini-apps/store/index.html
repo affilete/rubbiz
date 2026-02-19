@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Store — Fashion 2026</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link rel="stylesheet" href="store.css">
+</head>
+<body>
+  <header class="store-header">
+    <a href="../../index.html#demo-bots" class="store-logo">STORE</a>
+    <button type="button" class="store-cart-btn" id="cartBtn" aria-label="Корзина">
+      🛒
+      <span class="store-cart-badge hidden" id="cartBadge">0</span>
+    </button>
+  </header>
+
+  <!-- Главная: каталог -->
+  <div class="screen active" id="screenCatalog">
+    <div class="hero-swiper swiper" id="heroSwiper">
+      <div class="swiper-wrapper" id="heroSlides"></div>
+      <div class="swiper-pagination hero-pagination"></div>
+    </div>
+
+    <div class="categories-wrap">
+      <h2 class="categories-title">Категории</h2>
+      <div class="categories-scroll" id="categoriesList"></div>
+    </div>
+
+    <h2 class="section-title">
+      Новинки сезона
+      <a href="#" id="linkAll" style="pointer-events:none">Все →</a>
+    </h2>
+    <div class="new-products-swiper swiper" id="newProductsSwiper">
+      <div class="swiper-wrapper" id="newProductsSlides"></div>
+    </div>
+
+    <h2 class="section-title">Каталог</h2>
+    <div class="catalog-section">
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </div>
+  </div>
+
+  <!-- Карточка товара -->
+  <div class="screen" id="screenProduct">
+    <span class="back-link" data-back="catalog">← Каталог</span>
+    <div class="product-detail-wrap">
+      <div class="product-detail" id="productDetail"></div>
+      <button type="button" class="btn-add-cart" id="btnAddCart">Добавить в корзину</button>
+    </div>
+  </div>
+
+  <!-- Корзина -->
+  <div class="screen" id="screenCart">
+    <div style="padding: 20px 20px 0;">
+      <span class="back-link" data-back="catalog">← Каталог</span>
+    </div>
+    <div style="padding: 0 20px 24px;">
+      <h2 class="section-title" style="padding:0;margin-bottom:20px">Корзина</h2>
+      <div id="cartList"></div>
+    </div>
+    <div class="cart-total-bar" id="cartTotalBar" style="display:none">
+      <div class="row">
+        <span class="label">Итого</span>
+        <span class="sum" id="cartSum">0 ₽</span>
+      </div>
+      <button type="button" class="btn-checkout" id="btnCheckout">Оформить заказ</button>
+    </div>
+  </div>
+
+  <!-- Оформление -->
+  <div class="screen" id="screenCheckout">
+    <div class="checkout-wrap">
+      <span class="back-link" data-back="cart">← Корзина</span>
+      <h2 class="section-title" style="padding:0;margin-bottom:24px">Оформление заказа</h2>
+      <form id="checkoutForm">
+        <div class="form-group">
+          <label>Город</label>
+          <input type="text" name="city" placeholder="Москва" required>
+        </div>
+        <div class="form-group">
+          <label>Улица, дом, квартира</label>
+          <input type="text" name="address" placeholder="ул. Примерная, 1, кв. 1" required>
+        </div>
+        <div class="form-group">
+          <label>Телефон</label>
+          <input type="tel" name="phone" placeholder="+7 999 123-45-67" required>
+        </div>
+        <div class="form-group">
+          <label>Комментарий (необязательно)</label>
+          <textarea name="comment" placeholder="Этаж, домофон..."></textarea>
+        </div>
+        <button type="submit" class="btn-add-cart" style="margin-top:28px">Оплатить сейчас</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="store.js"></script>
+</body>
+</html>

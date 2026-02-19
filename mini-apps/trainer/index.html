@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Запись на тренировку</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --tg-theme-bg-color: var(--tg-theme-bg-color, #1a1a22);
+      --tg-theme-text-color: var(--tg-theme-text-color, #e8e8ed);
+      --tg-theme-button-color: #6366f1;
+      --tg-theme-button-text-color: #fff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--tg-theme-bg-color);
+      color: var(--tg-theme-text-color);
+      min-height: 100vh;
+      padding: 16px;
+      padding-bottom: 80px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .header h1 { font-size: 1.35rem; margin-bottom: 4px; }
+    .header p { font-size: 0.9rem; opacity: 0.8; }
+    .card {
+      background: rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; margin-bottom: 12px; }
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .slot {
+      padding: 12px;
+      text-align: center;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .slot:hover, .slot.selected { background: rgba(99, 102, 241, 0.35); transform: scale(1.02); }
+    .slot.selected { border-color: #6366f1; }
+    .types {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .type {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .type.selected { border-color: #6366f1; background: rgba(99, 102, 241, 0.15); }
+    .type-name { font-weight: 600; }
+    .type-dur { font-size: 0.85rem; opacity: 0.8; }
+    .type-price { color: #22c55e; font-weight: 700; }
+    .days {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .day {
+      flex: 0 0 auto;
+      padding: 14px 18px;
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      cursor: pointer;
+      min-width: 64px;
+      transition: background 0.2s;
+    }
+    .day.selected { background: rgba(99, 102, 241, 0.3); font-weight: 700; }
+    .day-num { font-size: 1.1rem; display: block; }
+    .day-name { font-size: 0.75rem; opacity: 0.8; }
+    .btn-book {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px;
+      background: var(--tg-theme-bg-color);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .btn-book button {
+      width: 100%;
+      padding: 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      background: #6366f1;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-book button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-book button:not(:disabled):active { background: #5558e3; }
+    .back-link {
+      display: inline-block; margin-bottom: 16px; font-size: 0.9rem;
+      color: #818cf8; text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <a href="../../index.html#demo-bots" class="back-link">← На главную</a>
+  <div class="header">
+    <h1>💪 Персональные тренировки</h1>
+    <p>Выберите день, время и тип — запись без звонков</p>
+  </div>
+
+  <div class="card">
+    <h3>День</h3>
+    <div class="days" id="days"></div>
+  </div>
+
+  <div class="card">
+    <h3>Время</h3>
+    <div class="slots" id="slots"></div>
+  </div>
+
+  <div class="card">
+    <h3>Тип тренировки</h3>
+    <div class="types">
+      <div class="type" data-type="personal" data-price="2500">
+        <span><span class="type-name">Персональная</span><br><span class="type-dur">60 мин</span></span>
+        <span class="type-price">2 500 ₽</span>
+      </div>
+      <div class="type" data-type="duo" data-price="3500">
+        <span><span class="type-name">Двойная</span><br><span class="type-dur">60 мин</span></span>
+        <span class="type-price">3 500 ₽</span>
+      </div>
+      <div class="type" data-type="group" data-price="800">
+        <span><span class="type-name">Группа</span><br><span class="type-dur">90 мин</span></span>
+        <span class="type-price">800 ₽</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-book">
+    <button id="bookBtn" disabled>Записаться на тренировку</button>
+  </div>
+
+  <script>
+    (function() {
+      if (window.Telegram && window.Telegram.WebApp) {
+        Telegram.WebApp.ready();
+        Telegram.WebApp.expand();
+      }
+
+      var dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+      var times = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+      var state = { day: null, time: null, type: null, price: null };
+
+      function renderDays() {
+        var html = '';
+        for (var i = 0; i < 7; i++) {
+          var d = new Date();
+          d.setDate(d.getDate() + i);
+          var num = d.getDate();
+          var name = dayNames[d.getDay()];
+          var key = d.toISOString().slice(0,10);
+          html += '<div class="day" data-day="' + key + '"><span class="day-num">' + num + '</span><span class="day-name">' + name + '</span></div>';
+        }
+        document.getElementById('days').innerHTML = html;
+        document.querySelectorAll('.day').forEach(function(el) {
+          el.addEventListener('click', function() {
+            document.querySelectorAll('.day').forEach(function(d) { d.classList.remove('selected'); });
+            el.classList.add('selected');
+            state.day = el.getAttribute('data-day');
+            updateBook();
+          });
+        });
+      }
+
+      function renderSlots() {
+        var html = times.map(function(t) { return '<div class="slot" data-time="' + t + '">' + t + '</div>'; }).join('');
+        document.getElementById('slots').innerHTML = html;
+        document.querySelectorAll('.slot').forEach(function(el) {
+          el.addEventListener('click', function() {
+            document.querySelectorAll('.slot').forEach(function(s) { s.classList.remove('selected'); });
+            el.classList.add('selected');
+            state.time = el.getAttribute('data-time');
+            updateBook();
+          });
+        });
+      }
+
+      document.querySelectorAll('.type').forEach(function(el) {
+        el.addEventListener('click', function() {
+          document.querySelectorAll('.type').forEach(function(t) { t.classList.remove('selected'); });
+          el.classList.add('selected');
+          state.type = el.getAttribute('data-type');
+          state.price = el.getAttribute('data-price');
+          updateBook();
+        });
+      });
+
+      function updateBook() {
+        document.getElementById('bookBtn').disabled = !(state.day && state.time && state.type);
+      }
+
+      document.getElementById('bookBtn').addEventListener('click', function() {
+        var msg = 'Запись: ' + state.day + ' в ' + state.time + ', ' + state.type + ' — ' + state.price + ' ₽';
+        if (window.Telegram && window.Telegram.WebApp) {
+          Telegram.WebApp.sendData(JSON.stringify({ action: 'book', day: state.day, time: state.time, type: state.type, price: state.price }));
+          Telegram.WebApp.close();
+        } else {
+          alert(msg);
+        }
+      });
+
+      renderDays();
+      renderSlots();
+    })();
+  </script>
+</body>
+</html>

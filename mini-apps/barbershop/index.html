@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Запись в барбершоп</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--tg-theme-bg-color, #1a1a22);
+      color: var(--tg-theme-text-color, #e8e8ed);
+      min-height: 100vh;
+      padding: 16px;
+      padding-bottom: 80px;
+    }
+    .header { text-align: center; margin-bottom: 24px; }
+    .header h1 { font-size: 1.35rem; margin-bottom: 4px; }
+    .header p { font-size: 0.9rem; opacity: 0.8; }
+    .card {
+      background: rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; margin-bottom: 12px; }
+    .masters { display: flex; flex-direction: column; gap: 10px; }
+    .master {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .master.selected { border-color: #6366f1; background: rgba(99, 102, 241, 0.15); }
+    .master-ava { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .master-name { font-weight: 700; }
+    .master-desc { font-size: 0.85rem; opacity: 0.8; }
+    .services { display: flex; flex-direction: column; gap: 8px; }
+    .service {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .service.selected { background: rgba(99, 102, 241, 0.2); }
+    .service-price { color: #22c55e; font-weight: 700; }
+    .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .slot {
+      padding: 12px; text-align: center;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: 12px;
+      font-size: 0.9rem; font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .slot.selected { background: rgba(99, 102, 241, 0.4); }
+    .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+    .day {
+      flex: 0 0 auto; padding: 12px 16px; text-align: center;
+      background: rgba(255,255,255,0.05); border-radius: 12px;
+      cursor: pointer; min-width: 56px;
+    }
+    .day.selected { background: rgba(99, 102, 241, 0.3); font-weight: 700; }
+    .day-num { display: block; font-size: 1rem; }
+    .day-name { font-size: 0.7rem; opacity: 0.8; }
+    .btn-book {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      padding: 16px;
+      background: var(--tg-theme-bg-color, #1a1a22);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .btn-book button {
+      width: 100%; padding: 16px;
+      font-family: inherit; font-size: 1rem; font-weight: 700;
+      color: #fff; background: #6366f1;
+      border: none; border-radius: 14px;
+      cursor: pointer;
+    }
+    .btn-book button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .back-link {
+      display: inline-block; margin-bottom: 16px; font-size: 0.9rem;
+      color: #818cf8; text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <a href="../../index.html#demo-bots" class="back-link">← На главную</a>
+  <div class="header">
+    <h1>✂️ Мужская стрижка</h1>
+    <p>Мастер, услуга и время — запись за минуту</p>
+  </div>
+
+  <div class="card">
+    <h3>Мастер</h3>
+    <div class="masters">
+      <div class="master" data-master="alex"><div class="master-ava">👤</div><div><div class="master-name">Александр</div><div class="master-desc">Классика, борода</div></div></div>
+      <div class="master" data-master="max"><div class="master-ava">👤</div><div><div class="master-name">Максим</div><div class="master-desc">Детская стрижка, каскад</div></div></div>
+      <div class="master" data-master="ivan"><div class="master-ava">👤</div><div><div class="master-name">Иван</div><div class="master-desc">Под ноль, укладка</div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Услуга</h3>
+    <div class="services">
+      <div class="service" data-service="hair" data-price="1200"><span>Стрижка мужская</span><span class="service-price">1 200 ₽</span></div>
+      <div class="service" data-service="beard" data-price="500"><span>Стрижка бороды</span><span class="service-price">500 ₽</span></div>
+      <div class="service" data-service="combo" data-price="1500"><span>Стрижка + борода</span><span class="service-price">1 500 ₽</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>День</h3>
+    <div class="days" id="days"></div>
+  </div>
+
+  <div class="card">
+    <h3>Время</h3>
+    <div class="slots" id="slots"></div>
+  </div>
+
+  <div class="btn-book">
+    <button id="bookBtn" disabled>Записаться</button>
+  </div>
+
+  <script>
+    (function() {
+      if (window.Telegram && window.Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
+      var dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+      var times = ['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+      var state = { master: null, service: null, price: null, day: null, time: null };
+
+      document.querySelectorAll('.master').forEach(function(el) {
+        el.addEventListener('click', function() {
+          document.querySelectorAll('.master').forEach(function(m) { m.classList.remove('selected'); });
+          el.classList.add('selected');
+          state.master = el.getAttribute('data-master');
+          updateBook();
+        });
+      });
+      document.querySelectorAll('.service').forEach(function(el) {
+        el.addEventListener('click', function() {
+          document.querySelectorAll('.service').forEach(function(s) { s.classList.remove('selected'); });
+          el.classList.add('selected');
+          state.service = el.getAttribute('data-service');
+          state.price = el.getAttribute('data-price');
+          updateBook();
+        });
+      });
+
+      var daysHtml = '';
+      for (var i = 0; i < 7; i++) {
+        var d = new Date();
+        d.setDate(d.getDate() + i);
+        var key = d.toISOString().slice(0,10);
+        daysHtml += '<div class="day" data-day="' + key + '"><span class="day-num">' + d.getDate() + '</span><span class="day-name">' + dayNames[d.getDay()] + '</span></div>';
+      }
+      document.getElementById('days').innerHTML = daysHtml;
+      document.querySelectorAll('#days .day').forEach(function(el) {
+        el.addEventListener('click', function() {
+          document.querySelectorAll('#days .day').forEach(function(d) { d.classList.remove('selected'); });
+          el.classList.add('selected');
+          state.day = el.getAttribute('data-day');
+          updateBook();
+        });
+      });
+
+      document.getElementById('slots').innerHTML = times.map(function(t) { return '<div class="slot" data-time="' + t + '">' + t + '</div>'; }).join('');
+      document.querySelectorAll('#slots .slot').forEach(function(el) {
+        el.addEventListener('click', function() {
+          document.querySelectorAll('#slots .slot').forEach(function(s) { s.classList.remove('selected'); });
+          el.classList.add('selected');
+          state.time = el.getAttribute('data-time');
+          updateBook();
+        });
+      });
+
+      function updateBook() {
+        document.getElementById('bookBtn').disabled = !(state.master && state.service && state.day && state.time);
+      }
+
+      document.getElementById('bookBtn').addEventListener('click', function() {
+        if (window.Telegram && window.Telegram.WebApp) {
+          Telegram.WebApp.sendData(JSON.stringify(state));
+          Telegram.WebApp.close();
+        } else {
+          alert('Запись: ' + state.day + ' ' + state.time + ', ' + state.service + ' — ' + state.price + ' ₽');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
